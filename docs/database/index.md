@@ -1,31 +1,10 @@
-# 🗄️ Database
+# 🗄️ База данных
 
-> `hbs_booking`. База хранит пользователей и историю их бронирований. Liquibase применяет миграции при запуске сервиса.
+> `hbs_booking`. База хранит пользователей и историю их бронирований.
 
 ## 🧩 Диаграмма базы данных
 
-```mermaid
-erDiagram
-    users ||--o{ bookings : "пользователь"
-
-    users {
-        bigint id PK
-        varchar username UK
-        varchar password
-        varchar role
-    }
-
-    bookings {
-        bigint id PK
-        bigint user_id FK
-        bigint room_id
-        uuid request_id
-        date start_date
-        date end_date
-        varchar status
-        timestamp created_at
-    }
-```
+![Схема базы данных hbs_booking](../imgs/db_diagram.png)
 
 `bookings.room_id` содержит идентификатор номера в базе Hotel Service.
 
