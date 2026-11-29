@@ -3,6 +3,9 @@ spring:
     import: optional:file:./config/application.yaml
   application:
     name: hbs-booking-service
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/hbs_booking
+    username: postgres
   liquibase:
     change-log: classpath:liquibase/changelog-master.yaml
 
