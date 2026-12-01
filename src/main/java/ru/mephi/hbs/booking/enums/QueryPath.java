@@ -9,6 +9,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 public enum QueryPath {
 
     GET_BOOKINGS("queries/get_bookings/get_bookings.sql"),
+    COUNT_BOOKINGS("queries/get_bookings/count_bookings.sql"),
     ;
 
     private final String sql;

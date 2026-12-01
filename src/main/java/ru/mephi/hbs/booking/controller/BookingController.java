@@ -1,13 +1,15 @@
 package ru.mephi.hbs.booking.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RestController;
+import ru.mephi.hbs.booking.annotation.UserId;
+import ru.mephi.hbs.booking.model.api.request.GetBookingsApiRequest;
 import ru.mephi.hbs.booking.model.api.response.GetBookingsApiResponse;
 import ru.mephi.hbs.booking.service.GetBookingsService;
 
@@ -23,9 +25,12 @@ public class BookingController {
     GetBookingsService getBookingsService;
 
     @GetMapping(GET_BOOKINGS)
-    @Operation(summary = "получение своей истории бронирований")
-    public ResponseEntity<GetBookingsApiResponse> getBookings(@AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(getBookingsService.getBookings(Long.parseLong(jwt.getSubject())));
+    @Operation(summary = "получение страницы своей истории бронирований")
+    public ResponseEntity<GetBookingsApiResponse> getBookings(
+            @UserId Long userId,
+            @ModelAttribute @Valid GetBookingsApiRequest request
+    ) {
+        return ResponseEntity.ok(getBookingsService.getBookings(userId, request));
     }
 
 }

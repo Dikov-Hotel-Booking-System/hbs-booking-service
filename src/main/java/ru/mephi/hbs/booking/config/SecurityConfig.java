@@ -6,22 +6,28 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.converter.RsaKeyConverters;
+import org.springframework.security.oauth2.core.DefaultOAuth2AuthenticatedPrincipal;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtAudienceValidator;
 import org.springframework.security.oauth2.jwt.JwtClaimNames;
 import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import ru.mephi.hbs.booking.annotation.UserId;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.security.interfaces.RSAPublicKey;
 import java.time.Instant;
-import java.util.Objects;
+import java.util.List;
+import java.util.Map;
 
 import static jakarta.servlet.DispatcherType.ERROR;
 import static org.springframework.http.HttpMethod.GET;
@@ -36,6 +42,8 @@ import static ru.mephi.hbs.booking.controller.BookingController.GET_BOOKINGS;
 @Configuration
 public class SecurityConfig {
 
+    private static final String INVALID_USER_ID = "JWT subject must contain a positive user ID";
+
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) {
         JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
@@ -44,6 +52,7 @@ public class SecurityConfig {
 
         JwtAuthenticationConverter authenticationConverter = new JwtAuthenticationConverter();
         authenticationConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+        authenticationConverter.setJwtPrincipalConverter(SecurityConfig::toUserPrincipal);
 
         return http.sessionManagement(session -> session
                         .sessionCreationPolicy(STATELESS)
@@ -95,22 +104,24 @@ public class SecurityConfig {
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer("hbs-booking-service"),
                 new JwtAudienceValidator("hbs-api"),
-                new JwtClaimValidator<Instant>(JwtClaimNames.EXP, Objects::nonNull),
-                new JwtClaimValidator<String>(JwtClaimNames.SUB, SecurityConfig::isUserId)
+                new JwtClaimValidator<Instant>(JwtClaimNames.EXP, obj -> true)
         ));
         return decoder;
     }
 
-    private static boolean isUserId(String subject) {
-        if (subject == null) {
-            return false;
+    private static OAuth2AuthenticatedPrincipal toUserPrincipal(Jwt jwt) {
+        String subject = jwt.getSubject();
+        long userId;
+        try {
+            userId = Long.parseLong(subject);
+        } catch (NumberFormatException exception) {
+            throw new InvalidBearerTokenException(INVALID_USER_ID, exception);
+        }
+        if (userId <= 0) {
+            throw new InvalidBearerTokenException(INVALID_USER_ID);
         }
 
-        try {
-            return Long.parseLong(subject) > 0;
-        } catch (NumberFormatException exception) {
-            return false;
-        }
+        return new DefaultOAuth2AuthenticatedPrincipal(subject, Map.of(UserId.ATTRIBUTE, userId), List.of());
     }
 
 }

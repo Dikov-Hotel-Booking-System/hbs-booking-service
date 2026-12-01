@@ -11,8 +11,24 @@ paths:
     get:
       tags:
       - booking-controller
-      summary: получение своей истории бронирований
+      summary: получение страницы своей истории бронирований
       operationId: getBookings
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          minimum: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          maximum: 100
+          minimum: 1
       responses:
         "200":
           description: OK
@@ -52,12 +68,28 @@ components:
     GetBookingsApiResponse:
       type: object
       properties:
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total_elements:
+          type: integer
+          format: int64
+        total_pages:
+          type: integer
+          format: int64
         bookings:
           type: array
           items:
             $ref: "#/components/schemas/BookingItemApiResponse"
       required:
       - bookings
+      - page
+      - size
+      - total_elements
+      - total_pages
   securitySchemes:
     bearerAuth:
       type: http

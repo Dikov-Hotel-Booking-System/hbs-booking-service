@@ -6,3 +6,5 @@ select id,         -- not null
 from bookings
 where user_id = :user_id
 order by created_at desc, id desc
+limit :limit
+offset :offset

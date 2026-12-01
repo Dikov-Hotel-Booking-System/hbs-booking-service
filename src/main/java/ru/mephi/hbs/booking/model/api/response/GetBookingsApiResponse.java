@@ -10,6 +10,14 @@ import java.util.List;
 @Builder
 public record GetBookingsApiResponse(
 
+        @JsonProperty(value = "page", required = true)
+        Integer page,
+        @JsonProperty(value = "size", required = true)
+        Integer size,
+        @JsonProperty(value = "total_elements", required = true)
+        Long totalElements,
+        @JsonProperty(value = "total_pages", required = true)
+        Long totalPages,
         @JsonProperty(value = "bookings", required = true)
         List<BookingItemApiResponse> bookings
 
