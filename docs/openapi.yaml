@@ -1,0 +1,65 @@
+openapi: 3.1.0
+info:
+  title: Сервис бронирования
+  version: v0
+servers:
+- url: /
+security:
+- bearerAuth: []
+paths:
+  /api/bookings:
+    get:
+      tags:
+      - booking-controller
+      summary: получение своей истории бронирований
+      operationId: getBookings
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetBookingsApiResponse"
+components:
+  schemas:
+    BookingItemApiResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        room_id:
+          type: integer
+          format: int64
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - PENDING
+          - CONFIRMED
+          - CANCELLED
+      required:
+      - end_date
+      - id
+      - room_id
+      - start_date
+      - status
+    GetBookingsApiResponse:
+      type: object
+      properties:
+        bookings:
+          type: array
+          items:
+            $ref: "#/components/schemas/BookingItemApiResponse"
+      required:
+      - bookings
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

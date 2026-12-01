@@ -14,6 +14,7 @@
 
 - ### [GitHub Flow](docs/github_flow.md)
 - ### [База данных](docs/database/index.md)
+- ### [Эндпоинты](docs/endpoints/index.md)
 
 ---
 
@@ -49,11 +50,22 @@
        password: "<db_password>"
    ```
 
-3. Выполнить команду из корня проекта.
+3. Сохранить открытый ключ издателя токенов в `config/jwt-public.pem`. Для тестовых токенов подготовить ключи по [инструкции запуска автотестов](https://github.com/Dikov-Hotel-Booking-System/hbs-auto-tests#-локальный-запуск) и использовать открытый ключ из `hbs-auto-tests/config/hotel/jwt-public.pem`.
+4. Выполнить команду в PowerShell из корня `hbs-booking-service`.
 
    ```powershell
    .\gradlew.bat bootRun
    ```
+
+---
+
+## 📄 Генерация OpenAPI
+
+После настройки PostgreSQL выполнить команду в PowerShell из корня `hbs-booking-service`, чтобы обновить `docs/openapi.yaml`.
+
+```powershell
+.\gradlew.bat generateOpenApiDocs
+```
 
 ---
 
