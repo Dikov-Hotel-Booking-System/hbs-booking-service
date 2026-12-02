@@ -7,7 +7,7 @@ import ru.mephi.hbs.booking.enums.BookingStatus;
 import java.time.LocalDate;
 
 @Builder
-public record GetBookingsSqlResponse(
+public record BookingSqlResponse(
 
         @Nonnull
         Long id,

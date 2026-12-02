@@ -11,7 +11,7 @@ import ru.mephi.hbs.booking.model.api.request.GetBookingsApiRequest;
 import ru.mephi.hbs.booking.model.api.response.GetBookingsApiResponse;
 import ru.mephi.hbs.booking.model.api.response.GetBookingsApiResponse.BookingItemApiResponse;
 import ru.mephi.hbs.booking.model.sql.request.GetBookingsSqlRequest;
-import ru.mephi.hbs.booking.model.sql.response.GetBookingsSqlResponse;
+import ru.mephi.hbs.booking.model.sql.response.BookingSqlResponse;
 import ru.mephi.hbs.booking.repository.GetBookingsRepository;
 
 import java.util.List;
@@ -33,7 +33,7 @@ class GetBookingsServiceTest {
     GetBookingsRepository getBookingsRepository;
 
     @Mock
-    ToApiMapper<GetBookingsSqlResponse, BookingItemApiResponse> bookingItemApiMapper;
+    ToApiMapper<BookingSqlResponse, BookingItemApiResponse> bookingItemApiMapper;
 
     @InjectMocks
     GetBookingsService getBookingsService;
@@ -41,7 +41,7 @@ class GetBookingsServiceTest {
     @Test
     @DisplayName("При пустых параметрах метод запрашивает первую страницу броней владельца")
     void bookingsFound_shouldReturnMappedBookings() {
-        GetBookingsSqlResponse row = GetBookingsSqlResponse.builder().id(BOOKING_ID).build();
+        BookingSqlResponse row = BookingSqlResponse.builder().id(BOOKING_ID).build();
         BookingItemApiResponse item = BookingItemApiResponse.builder().id(BOOKING_ID).build();
 
         when(getBookingsRepository.getBookings(sqlRequest(DEFAULT_SIZE, FIRST_PAGE_OFFSET))).thenReturn(List.of(row));

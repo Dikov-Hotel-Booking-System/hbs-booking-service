@@ -38,6 +38,7 @@ import static ru.mephi.hbs.booking.config.OpenApiConfig.SWAGGER_UI_HTML;
 import static ru.mephi.hbs.booking.config.OpenApiConfig.V3_API_DOCS;
 import static ru.mephi.hbs.booking.config.OpenApiConfig.V3_API_DOCS_ALL;
 import static ru.mephi.hbs.booking.config.OpenApiConfig.V3_API_DOCS_YAML;
+import static ru.mephi.hbs.booking.controller.BookingController.GET_BOOKING;
 import static ru.mephi.hbs.booking.controller.BookingController.GET_BOOKINGS;
 
 @Configuration
@@ -72,7 +73,8 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers(
                                 GET,
-                                GET_BOOKINGS
+                                GET_BOOKINGS,
+                                GET_BOOKING
                         )
                         .hasRole("USER")
                         .anyRequest().denyAll()
