@@ -1,5 +1,6 @@
 package ru.mephi.hbs.booking.config;
 
+import lombok.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -109,8 +110,13 @@ public class SecurityConfig {
         return decoder;
     }
 
-    private static OAuth2AuthenticatedPrincipal toUserPrincipal(Jwt jwt) {
+    @NonNull
+    private static OAuth2AuthenticatedPrincipal toUserPrincipal(@NonNull Jwt jwt) {
         String subject = jwt.getSubject();
+        if (subject == null) {
+            throw new InvalidBearerTokenException(INVALID_USER_ID);
+        }
+
         long userId;
         try {
             userId = Long.parseLong(subject);
