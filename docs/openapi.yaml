@@ -36,6 +36,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/GetBookingsApiResponse"
+  /api/booking/{id}:
+    get:
+      tags:
+      - booking-controller
+      summary: получение своего бронирования по идентификатору
+      operationId: getBooking
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetBookingApiResponse"
+        "404":
+          description: бронирование не найдено
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1002
+                message: бронирование не найдено
 components:
   schemas:
     BookingItemApiResponse:
@@ -90,6 +120,44 @@ components:
       - size
       - total_elements
       - total_pages
+    GetBookingApiResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        room_id:
+          type: integer
+          format: int64
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - PENDING
+          - CONFIRMED
+          - CANCELLED
+      required:
+      - end_date
+      - id
+      - room_id
+      - start_date
+      - status
+    ErrorApiResponse:
+      type: object
+      properties:
+        error_code:
+          type: integer
+          format: int32
+        message:
+          type: string
+      required:
+      - error_code
+      - message
   securitySchemes:
     bearerAuth:
       type: http

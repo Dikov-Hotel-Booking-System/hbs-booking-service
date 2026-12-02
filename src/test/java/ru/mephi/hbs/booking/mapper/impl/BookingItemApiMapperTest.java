@@ -3,7 +3,7 @@ package ru.mephi.hbs.booking.mapper.impl;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import ru.mephi.hbs.booking.model.api.response.GetBookingsApiResponse.BookingItemApiResponse;
-import ru.mephi.hbs.booking.model.sql.response.GetBookingsSqlResponse;
+import ru.mephi.hbs.booking.model.sql.response.BookingSqlResponse;
 
 import java.time.LocalDate;
 
@@ -22,7 +22,7 @@ class BookingItemApiMapperTest {
     @Test
     @DisplayName("Поля записи о бронировании переносятся в элемент ответа")
     void toApi_shouldMapBookingFields() {
-        GetBookingsSqlResponse source = GetBookingsSqlResponse.builder()
+        BookingSqlResponse source = BookingSqlResponse.builder()
                 .id(BOOKING_ID)
                 .roomId(ROOM_ID)
                 .startDate(START_DATE)

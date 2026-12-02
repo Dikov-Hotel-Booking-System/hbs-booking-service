@@ -7,7 +7,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import ru.mephi.hbs.booking.enums.BookingStatus;
 import ru.mephi.hbs.booking.model.sql.request.GetBookingsSqlRequest;
-import ru.mephi.hbs.booking.model.sql.response.GetBookingsSqlResponse;
+import ru.mephi.hbs.booking.model.sql.response.BookingSqlResponse;
 import ru.mephi.hbs.booking.repository.GetBookingsRepository;
 
 import java.time.LocalDate;
@@ -25,12 +25,12 @@ public class GetBookingsJdbcRepository implements GetBookingsRepository {
     JdbcClient jdbcClient;
 
     @Override
-    public List<GetBookingsSqlResponse> getBookings(@Nonnull GetBookingsSqlRequest request) {
+    public List<BookingSqlResponse> getBookings(@Nonnull GetBookingsSqlRequest request) {
         return jdbcClient.sql(GET_BOOKINGS.sql())
                 .param("user_id", request.userId())
                 .param("limit", request.limit())
                 .param("offset", request.offset())
-                .query((rs, rowNum) -> GetBookingsSqlResponse.builder()
+                .query((rs, rowNum) -> BookingSqlResponse.builder()
                         .id(rs.getLong("id"))
                         .roomId(rs.getLong("room_id"))
                         .startDate(rs.getObject("start_date", LocalDate.class))

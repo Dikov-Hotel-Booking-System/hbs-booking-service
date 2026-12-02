@@ -10,7 +10,7 @@ import ru.mephi.hbs.booking.model.api.request.GetBookingsApiRequest;
 import ru.mephi.hbs.booking.model.api.response.GetBookingsApiResponse;
 import ru.mephi.hbs.booking.model.api.response.GetBookingsApiResponse.BookingItemApiResponse;
 import ru.mephi.hbs.booking.model.sql.request.GetBookingsSqlRequest;
-import ru.mephi.hbs.booking.model.sql.response.GetBookingsSqlResponse;
+import ru.mephi.hbs.booking.model.sql.response.BookingSqlResponse;
 import ru.mephi.hbs.booking.repository.GetBookingsRepository;
 
 import java.util.List;
@@ -29,7 +29,7 @@ public class GetBookingsService {
 
     GetBookingsRepository getBookingsRepository;
 
-    ToApiMapper<GetBookingsSqlResponse, BookingItemApiResponse> bookingItemApiMapper;
+    ToApiMapper<BookingSqlResponse, BookingItemApiResponse> bookingItemApiMapper;
 
     @Transactional(readOnly = true, isolation = REPEATABLE_READ)
     public GetBookingsApiResponse getBookings(long userId, @Nonnull GetBookingsApiRequest request) {

@@ -2,22 +2,31 @@ package ru.mephi.hbs.booking.exception;
 
 import jakarta.annotation.Nonnull;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import ru.mephi.hbs.booking.model.api.response.ErrorApiResponse;
 import ru.mephi.hbs.booking.model.api.response.ValidationErrorApiResponse;
 
 import java.util.List;
 
-import static ru.mephi.hbs.booking.exception.ErrorType.INTERNAL_ERROR;
-import static ru.mephi.hbs.booking.exception.ErrorType.VALIDATION_ERROR;
+import static ru.mephi.hbs.booking.exception.SystemErrorType.INTERNAL_ERROR;
+import static ru.mephi.hbs.booking.exception.SystemErrorType.VALIDATION_ERROR;
 
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(BusinessLogicException.class)
+    public ResponseEntity<ErrorApiResponse> handleBusinessLogicException(@Nonnull BusinessLogicException exception) {
+        BusinessErrorType errorType = exception.getErrorType();
+        return buildErrorResponse(errorType.getStatus(), errorType.getCode(), errorType.getMessage());
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ValidationErrorApiResponse> handleMethodArgumentNotValidException(
@@ -29,6 +38,54 @@ public class GlobalExceptionHandler {
                 .map(GlobalExceptionHandler::mapToFieldErrorResponse)
                 .toList();
 
+        return buildValidationErrorResponse(fieldErrors);
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<?> handleHandlerMethodValidationException(
+            @Nonnull HandlerMethodValidationException exception
+    ) {
+        if (exception.isForReturnValue()) {
+            return handleException(exception);
+        }
+
+        List<ValidationErrorApiResponse.FieldErrorItemApiResponse> fieldErrors = exception
+                .getParameterValidationResults()
+                .stream()
+                .flatMap(result -> result.getResolvableErrors().stream()
+                        .map(error -> ValidationErrorApiResponse.FieldErrorItemApiResponse.builder()
+                                .field(result.getMethodParameter().getParameterName())
+                                .message(error.getDefaultMessage())
+                                .build()
+                        )
+                )
+                .toList();
+        return buildValidationErrorResponse(fieldErrors);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ValidationErrorApiResponse> handleMethodArgumentTypeMismatchException(
+            @Nonnull MethodArgumentTypeMismatchException exception
+    ) {
+        ValidationErrorApiResponse.FieldErrorItemApiResponse fieldError =
+                ValidationErrorApiResponse.FieldErrorItemApiResponse.builder()
+                        .field(toSnakeCase(exception.getName()))
+                        .message("недопустимое значение")
+                        .build();
+        return buildValidationErrorResponse(List.of(fieldError));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorApiResponse> handleException(@Nonnull Exception exception) {
+        log.error("Неожиданная ошибка", exception);
+
+        return buildErrorResponse(INTERNAL_ERROR.getStatus(), INTERNAL_ERROR.getCode(), INTERNAL_ERROR.getMessage());
+    }
+
+    @Nonnull
+    private static ResponseEntity<ValidationErrorApiResponse> buildValidationErrorResponse(
+            @Nonnull List<ValidationErrorApiResponse.FieldErrorItemApiResponse> fieldErrors
+    ) {
         return ResponseEntity.status(VALIDATION_ERROR.getStatus())
                 .body(ValidationErrorApiResponse.builder()
                         .errorCode(VALIDATION_ERROR.getCode())
@@ -36,16 +93,6 @@ public class GlobalExceptionHandler {
                         .fieldErrors(fieldErrors)
                         .build()
                 );
-    }
-
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorApiResponse> handleException(@Nonnull Exception exception) {
-        log.error("Неожиданная ошибка", exception);
-
-        return buildErrorResponse(
-                INTERNAL_ERROR,
-                INTERNAL_ERROR.getMessage()
-        );
     }
 
     @Nonnull
@@ -59,13 +106,14 @@ public class GlobalExceptionHandler {
     }
 
     @Nonnull
-    private ResponseEntity<ErrorApiResponse> buildErrorResponse(
-            @Nonnull ErrorType errorType,
-            String message
+    private static ResponseEntity<ErrorApiResponse> buildErrorResponse(
+            @Nonnull HttpStatus status,
+            int code,
+            @Nonnull String message
     ) {
-        return ResponseEntity.status(errorType.getStatus())
+        return ResponseEntity.status(status)
                 .body(ErrorApiResponse.builder()
-                        .errorCode(errorType.getCode())
+                        .errorCode(code)
                         .message(message)
                         .build()
                 );
