@@ -29,8 +29,10 @@ public class GetBookingService {
                 .userId(userId)
                 .bookingId(bookingId)
                 .build();
+
         BookingSqlResponse booking = getBookingRepository.getBooking(request)
                 .orElseThrow(() -> BusinessLogicException.of(BOOKING_NOT_FOUND));
+
         return getBookingApiMapper.toApi(booking);
     }
 
