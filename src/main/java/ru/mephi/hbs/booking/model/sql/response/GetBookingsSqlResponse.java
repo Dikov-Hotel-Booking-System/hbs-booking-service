@@ -11,12 +11,16 @@ public record GetBookingsSqlResponse(
 
         @Nonnull
         Long id,
+
         @Nonnull
         Long roomId,
+
         @Nonnull
         LocalDate startDate,
+
         @Nonnull
         LocalDate endDate,
+
         @Nonnull
         BookingStatus status
 
