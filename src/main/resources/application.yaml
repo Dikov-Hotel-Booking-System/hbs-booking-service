@@ -6,11 +6,20 @@ spring:
   datasource:
     url: jdbc:postgresql://127.0.0.1:5432/hbs_booking
     username: postgres
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          public-key-location: file:./config/jwt-public.pem
   liquibase:
     change-log: classpath:liquibase/changelog-master.yaml
 
 server:
   port: 0
+
+springdoc:
+  default-produces-media-type: application/json
+  override-with-generic-response: false
 
 eureka:
   instance:

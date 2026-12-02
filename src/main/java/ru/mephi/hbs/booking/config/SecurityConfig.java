@@ -1,0 +1,133 @@
+package ru.mephi.hbs.booking.config;
+
+import lombok.NonNull;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.Resource;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.converter.RsaKeyConverters;
+import org.springframework.security.oauth2.core.DefaultOAuth2AuthenticatedPrincipal;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2AuthenticatedPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtAudienceValidator;
+import org.springframework.security.oauth2.jwt.JwtClaimNames;
+import org.springframework.security.oauth2.jwt.JwtClaimValidator;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.web.SecurityFilterChain;
+import ru.mephi.hbs.booking.annotation.UserId;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.security.interfaces.RSAPublicKey;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+
+import static jakarta.servlet.DispatcherType.ERROR;
+import static org.springframework.http.HttpMethod.GET;
+import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
+import static ru.mephi.hbs.booking.config.OpenApiConfig.SWAGGER_UI_ALL;
+import static ru.mephi.hbs.booking.config.OpenApiConfig.SWAGGER_UI_HTML;
+import static ru.mephi.hbs.booking.config.OpenApiConfig.V3_API_DOCS;
+import static ru.mephi.hbs.booking.config.OpenApiConfig.V3_API_DOCS_ALL;
+import static ru.mephi.hbs.booking.config.OpenApiConfig.V3_API_DOCS_YAML;
+import static ru.mephi.hbs.booking.controller.BookingController.GET_BOOKINGS;
+
+@Configuration
+public class SecurityConfig {
+
+    private static final String INVALID_USER_ID = "JWT subject must contain a positive user ID";
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) {
+        JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
+        authoritiesConverter.setAuthoritiesClaimName("role");
+        authoritiesConverter.setAuthorityPrefix("ROLE_");
+
+        JwtAuthenticationConverter authenticationConverter = new JwtAuthenticationConverter();
+        authenticationConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+        authenticationConverter.setJwtPrincipalConverter(SecurityConfig::toUserPrincipal);
+
+        return http.sessionManagement(session -> session
+                        .sessionCreationPolicy(STATELESS)
+                )
+                .authorizeHttpRequests(authorize -> authorize
+                        .dispatcherTypeMatchers(ERROR)
+                        .permitAll()
+                        .requestMatchers(
+                                GET,
+                                V3_API_DOCS,
+                                V3_API_DOCS_ALL,
+                                V3_API_DOCS_YAML,
+                                SWAGGER_UI_HTML,
+                                SWAGGER_UI_ALL
+                        )
+                        .permitAll()
+                        .requestMatchers(
+                                GET,
+                                GET_BOOKINGS
+                        )
+                        .hasRole("USER")
+                        .anyRequest().denyAll()
+                )
+                .oauth2ResourceServer(resourceServer -> resourceServer
+                        .jwt(jwt -> jwt
+                                .jwtAuthenticationConverter(authenticationConverter)
+                        )
+                )
+                .build();
+    }
+
+    @Bean
+    JwtDecoder jwtDecoder(
+            @Value("${spring.security.oauth2.resourceserver.jwt.public-key-location:#{null}}")
+            Resource publicKey
+    ) throws IOException {
+        if (publicKey == null) {
+            throw new IllegalStateException(
+                    "Укажите путь к открытому ключу JWT в spring.security.oauth2.resourceserver.jwt.public-key-location"
+            );
+        }
+
+        RSAPublicKey rsaPublicKey;
+        try (InputStream input = publicKey.getInputStream()) {
+            rsaPublicKey = RsaKeyConverters.x509().convert(input);
+        }
+
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(rsaPublicKey).build();
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer("hbs-booking-service"),
+                new JwtAudienceValidator("hbs-api"),
+                new JwtClaimValidator<Instant>(JwtClaimNames.EXP, obj -> true)
+        ));
+        return decoder;
+    }
+
+    @NonNull
+    private static OAuth2AuthenticatedPrincipal toUserPrincipal(@NonNull Jwt jwt) {
+        String subject = jwt.getSubject();
+        if (subject == null) {
+            throw new InvalidBearerTokenException(INVALID_USER_ID);
+        }
+
+        long userId;
+        try {
+            userId = Long.parseLong(subject);
+        } catch (NumberFormatException exception) {
+            throw new InvalidBearerTokenException(INVALID_USER_ID, exception);
+        }
+        if (userId <= 0) {
+            throw new InvalidBearerTokenException(INVALID_USER_ID);
+        }
+
+        return new DefaultOAuth2AuthenticatedPrincipal(subject, Map.of(UserId.ATTRIBUTE, userId), List.of());
+    }
+
+}
