@@ -6,7 +6,7 @@
 
 ## 📘 OpenAPI
 
-```openapi
+```openapi errors=BOOKING_NOT_FOUND
 getBooking
 ```
 
