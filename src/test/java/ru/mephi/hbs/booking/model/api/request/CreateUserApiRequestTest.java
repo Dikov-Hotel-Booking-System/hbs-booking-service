@@ -4,6 +4,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -75,7 +76,7 @@ class CreateUserApiRequestTest {
         assertFalse(request.toString().contains(PASSWORD));
     }
 
-    private static Stream<Arguments> invalidRequests() {
+    private static @NonNull Stream<Arguments> invalidRequests() {
         return Stream.of(
                 Arguments.of(buildRequest(null, PASSWORD, USER), USERNAME),
                 Arguments.of(buildRequest(BLANK, PASSWORD, USER), USERNAME),

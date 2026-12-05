@@ -1,9 +1,16 @@
 package ru.mephi.hbs.booking.config;
 
-public final class DomainRuleConfig {
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
-    public static final String HASH_PASSWORD_RULE = "hashPasswordRule";
+@Configuration
+public class DomainRuleConfig {
 
-    private DomainRuleConfig() {}
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
 }
