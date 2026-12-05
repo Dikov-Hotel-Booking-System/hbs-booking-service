@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.Builder;
-import ru.mephi.hbs.booking.annotation.UserChangeProvided;
 import ru.mephi.hbs.booking.annotation.ValidPassword;
 import ru.mephi.hbs.booking.annotation.ValidUsername;
 import ru.mephi.hbs.booking.enums.UserRole;
@@ -13,7 +12,6 @@ import ru.mephi.hbs.booking.enums.UserRole;
 import static com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY;
 
 @Builder
-@UserChangeProvided
 public record UpdateUserApiRequest(
 
         @Positive(message = "идентификатор пользователя должен быть положительным")

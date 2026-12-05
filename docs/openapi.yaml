@@ -87,6 +87,15 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UpdateUserApiResponse"
+        "400":
+          description: "укажите логин, пароль или роль для обновления"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1008
+                message: "укажите логин, пароль или роль для обновления"
         "404":
           description: пользователь не найден
           content:

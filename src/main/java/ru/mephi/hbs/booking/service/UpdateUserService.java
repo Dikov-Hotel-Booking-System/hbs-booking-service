@@ -21,6 +21,7 @@ import ru.mephi.hbs.booking.repository.slice.LockUsernameRepositorySlice;
 import static lombok.AccessLevel.PRIVATE;
 import static ru.mephi.hbs.booking.exception.BusinessErrorType.USERNAME_ALREADY_EXISTS;
 import static ru.mephi.hbs.booking.exception.BusinessErrorType.USER_NOT_FOUND;
+import static ru.mephi.hbs.booking.exception.BusinessErrorType.USER_UPDATE_FIELDS_REQUIRED;
 
 @Service
 @RequiredArgsConstructor
@@ -38,14 +39,21 @@ public class UpdateUserService {
     public UpdateUserApiResponse updateUser(@Nonnull UpdateUserApiRequest request) {
         long id = request.id();
         String username = request.username();
+        String password = request.password();
+        UserRole role = request.role();
+
+        boolean hasChanges = username != null || password != null || role != null;
+        if (!hasChanges) {
+            throw BusinessLogicException.of(USER_UPDATE_FIELDS_REQUIRED);
+        }
 
         checkUsername(id, username);
 
         UpdateUserSqlRequest sqlRequest = UpdateUserSqlRequest.builder()
                 .id(id)
                 .username(username)
-                .passwordHash(hashPassword(request.password()))
-                .role(roleName(request.role()))
+                .passwordHash(hashPassword(password))
+                .role(roleName(role))
                 .build();
 
         UpdateUserSqlResponse user = updateUserRepository.updateUser(sqlRequest)

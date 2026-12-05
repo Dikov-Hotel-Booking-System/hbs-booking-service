@@ -36,6 +36,7 @@ import static org.mockito.Mockito.when;
 import static ru.mephi.hbs.booking.enums.UserRole.USER;
 import static ru.mephi.hbs.booking.exception.BusinessErrorType.USERNAME_ALREADY_EXISTS;
 import static ru.mephi.hbs.booking.exception.BusinessErrorType.USER_NOT_FOUND;
+import static ru.mephi.hbs.booking.exception.BusinessErrorType.USER_UPDATE_FIELDS_REQUIRED;
 
 @ExtendWith(MockitoExtension.class)
 class UpdateUserServiceTest {
@@ -119,6 +120,18 @@ class UpdateUserServiceTest {
         UpdateUserSqlRequest sqlRequest = captor.getValue();
         assertNotEquals(PASSWORD, sqlRequest.passwordHash());
         assertTrue(passwordEncoder.matches(PASSWORD, sqlRequest.passwordHash()));
+    }
+
+    @Test
+    @DisplayName("Обновление без полей отклоняется до вызовов репозиториев")
+    void updateUser_shouldRejectRequestWithoutChanges() {
+        UpdateUserApiRequest request = UpdateUserApiRequest.builder().id(USER_ID).build();
+
+        BusinessLogicException exception = assertThrows(BusinessLogicException.class,
+                () -> updateUserService.updateUser(request));
+
+        assertEquals(USER_UPDATE_FIELDS_REQUIRED, exception.getErrorType());
+        verifyNoInteractions(updateUserRepository, lockUsernameRepositorySlice, updateUserApiMapper);
     }
 
     @Test
