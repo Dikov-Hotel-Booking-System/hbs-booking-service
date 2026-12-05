@@ -4,6 +4,7 @@ import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,26 +38,15 @@ public class UpdateUserService {
 
     @Transactional
     public UpdateUserApiResponse updateUser(@Nonnull UpdateUserApiRequest request) {
-        long id = request.id();
-        String username = request.username();
-        String password = request.password();
-        UserRole role = request.role();
+        validateRequest(request);
 
-        boolean hasChanges = username != null || password != null || role != null;
-        if (!hasChanges) {
-            throw BusinessLogicException.of(USER_UPDATE_FIELDS_REQUIRED);
-        }
-
-        checkUsername(id, username);
-
-        UpdateUserSqlRequest sqlRequest = UpdateUserSqlRequest.builder()
-                .id(id)
-                .username(username)
-                .passwordHash(hashPassword(password))
-                .role(roleName(role))
-                .build();
-
-        UpdateUserSqlResponse user = updateUserRepository.updateUser(sqlRequest)
+        UpdateUserSqlResponse user = updateUserRepository.updateUser(UpdateUserSqlRequest.builder()
+                        .id(request.id())
+                        .username(request.username())
+                        .passwordHash(hashPassword(request.password()))
+                        .role(roleName(request.role()))
+                        .build()
+                )
                 .orElseThrow(() -> BusinessLogicException.of(USER_NOT_FOUND));
 
         return updateUserApiMapper.toApi(user);
@@ -80,13 +70,22 @@ public class UpdateUserService {
         return role.name();
     }
 
-    private void checkUsername(long id, @Nullable String username) {
+    private void validateRequest(@NonNull UpdateUserApiRequest request) {
+        String username = request.username();
+
+        boolean hasChanges = username != null
+                || request.password() != null
+                || request.role() != null;
+        if (!hasChanges) {
+            throw BusinessLogicException.of(USER_UPDATE_FIELDS_REQUIRED);
+        }
+
         if (username == null) {
             return;
         }
 
         CheckUsernameConflictSqlRequest sqlRequest = CheckUsernameConflictSqlRequest.builder()
-                .id(id)
+                .id(request.id())
                 .username(username)
                 .build();
 
