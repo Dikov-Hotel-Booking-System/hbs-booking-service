@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.converter.RsaKeyConverters;
 import org.springframework.security.oauth2.core.DefaultOAuth2AuthenticatedPrincipal;
@@ -21,6 +22,7 @@ import org.springframework.security.oauth2.server.resource.InvalidBearerTokenExc
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import ru.mephi.hbs.booking.annotation.UserId;
 
 import java.io.IOException;
@@ -32,6 +34,7 @@ import java.util.Map;
 
 import static jakarta.servlet.DispatcherType.ERROR;
 import static org.springframework.http.HttpMethod.GET;
+import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 import static ru.mephi.hbs.booking.config.OpenApiConfig.SWAGGER_UI_ALL;
 import static ru.mephi.hbs.booking.config.OpenApiConfig.SWAGGER_UI_HTML;
@@ -40,8 +43,10 @@ import static ru.mephi.hbs.booking.config.OpenApiConfig.V3_API_DOCS_ALL;
 import static ru.mephi.hbs.booking.config.OpenApiConfig.V3_API_DOCS_YAML;
 import static ru.mephi.hbs.booking.controller.BookingController.GET_BOOKING;
 import static ru.mephi.hbs.booking.controller.BookingController.GET_BOOKINGS;
+import static ru.mephi.hbs.booking.controller.UserController.CREATE_USER;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private static final String INVALID_USER_ID = "JWT subject must contain a positive user ID";
@@ -59,6 +64,9 @@ public class SecurityConfig {
         return http.sessionManagement(session -> session
                         .sessionCreationPolicy(STATELESS)
                 )
+                .csrf(csrf -> csrf.ignoringRequestMatchers(
+                        PathPatternRequestMatcher.withDefaults().matcher(POST, CREATE_USER)
+                ))
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(ERROR)
                         .permitAll()
@@ -77,6 +85,8 @@ public class SecurityConfig {
                                 GET_BOOKING
                         )
                         .hasRole("USER")
+                        .requestMatchers(POST, CREATE_USER)
+                        .authenticated()
                         .anyRequest().denyAll()
                 )
                 .oauth2ResourceServer(resourceServer -> resourceServer

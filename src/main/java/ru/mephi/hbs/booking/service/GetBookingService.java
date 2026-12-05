@@ -25,12 +25,11 @@ public class GetBookingService {
 
     @Transactional(readOnly = true)
     public GetBookingApiResponse getBooking(long userId, long bookingId) {
-        GetBookingSqlRequest request = GetBookingSqlRequest.builder()
-                .userId(userId)
-                .bookingId(bookingId)
-                .build();
-
-        BookingSqlResponse booking = getBookingRepository.getBooking(request)
+        BookingSqlResponse booking = getBookingRepository.getBooking(GetBookingSqlRequest.builder()
+                        .userId(userId)
+                        .bookingId(bookingId)
+                        .build()
+                )
                 .orElseThrow(() -> BusinessLogicException.of(BOOKING_NOT_FOUND));
 
         return getBookingApiMapper.toApi(booking);
