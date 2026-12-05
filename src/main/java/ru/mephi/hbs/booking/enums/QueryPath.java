@@ -13,6 +13,7 @@ public enum QueryPath {
     GET_BOOKING("queries/get_booking/get_booking.sql"),
     CREATE_USER("queries/create_user/create_user.sql"),
     UPDATE_USER("queries/update_user/update_user.sql"),
+    DELETE_USER("queries/delete_user/delete_user.sql"),
     ;
 
     private final String sql;

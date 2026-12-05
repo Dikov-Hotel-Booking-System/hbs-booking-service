@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 
 import static jakarta.servlet.DispatcherType.ERROR;
+import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
 import static org.springframework.http.HttpMethod.PATCH;
 import static org.springframework.http.HttpMethod.POST;
@@ -45,6 +46,7 @@ import static ru.mephi.hbs.booking.config.OpenApiConfig.V3_API_DOCS_YAML;
 import static ru.mephi.hbs.booking.controller.BookingController.GET_BOOKING;
 import static ru.mephi.hbs.booking.controller.BookingController.GET_BOOKINGS;
 import static ru.mephi.hbs.booking.controller.UserController.CREATE_USER;
+import static ru.mephi.hbs.booking.controller.UserController.DELETE_USER;
 import static ru.mephi.hbs.booking.controller.UserController.UPDATE_USER;
 
 @Configuration
@@ -66,11 +68,16 @@ public class SecurityConfig {
         PathPatternRequestMatcher.Builder paths = PathPatternRequestMatcher.withDefaults();
         PathPatternRequestMatcher createUser = paths.matcher(POST, CREATE_USER);
         PathPatternRequestMatcher updateUser = paths.matcher(PATCH, UPDATE_USER);
+        PathPatternRequestMatcher deleteUser = paths.matcher(DELETE, DELETE_USER);
 
         return http.sessionManagement(session -> session
                         .sessionCreationPolicy(STATELESS)
                 )
-                .csrf(csrf -> csrf.ignoringRequestMatchers(createUser, updateUser))
+                .csrf(csrf -> csrf.ignoringRequestMatchers(
+                        createUser,
+                        updateUser,
+                        deleteUser
+                ))
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(ERROR)
                         .permitAll()
@@ -89,7 +96,11 @@ public class SecurityConfig {
                                 GET_BOOKING
                         )
                         .hasRole("USER")
-                        .requestMatchers(createUser, updateUser)
+                        .requestMatchers(
+                                createUser,
+                                updateUser,
+                                deleteUser
+                        )
                         .authenticated()
                         .anyRequest().denyAll()
                 )
