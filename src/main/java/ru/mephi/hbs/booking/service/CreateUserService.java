@@ -2,8 +2,8 @@ package ru.mephi.hbs.booking.service;
 
 import jakarta.annotation.Nonnull;
 import lombok.experimental.FieldDefaults;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
-import ru.mephi.hbs.booking.annotation.DomainRuleQualifier;
 import ru.mephi.hbs.booking.domainrule.DomainRule;
 import ru.mephi.hbs.booking.exception.BusinessLogicException;
 import ru.mephi.hbs.booking.mapper.ToApiMapper;
@@ -30,7 +30,7 @@ public class CreateUserService {
     public CreateUserService(
             CreateUserRepository createUserRepository,
             ToApiMapper<CreateUserSqlResponse, CreateUserApiResponse> createUserApiMapper,
-            @DomainRuleQualifier(HASH_PASSWORD_RULE) DomainRule<String, String> hashPasswordRule
+            @Qualifier(HASH_PASSWORD_RULE) DomainRule<String, String> hashPasswordRule
     ) {
         this.createUserRepository = createUserRepository;
         this.createUserApiMapper = createUserApiMapper;
