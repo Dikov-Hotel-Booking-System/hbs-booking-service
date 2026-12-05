@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 import org.springframework.http.HttpStatus;
 
 import static lombok.AccessLevel.PRIVATE;
+import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Getter
@@ -14,6 +15,7 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 public enum BusinessErrorType {
 
     BOOKING_NOT_FOUND(1002, NOT_FOUND, "бронирование не найдено"),
+    USERNAME_ALREADY_EXISTS(1005, CONFLICT, "пользователь с таким логином уже существует"),
     ;
 
     int code;

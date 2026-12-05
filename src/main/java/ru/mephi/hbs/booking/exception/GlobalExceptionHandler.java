@@ -4,6 +4,8 @@ import jakarta.annotation.Nonnull;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -28,6 +30,11 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(errorType.getStatus(), errorType.getCode(), errorType.getMessage());
     }
 
+    @ExceptionHandler(AccessDeniedException.class)
+    public void handleAccessDeniedException(@Nonnull AccessDeniedException exception) {
+        throw exception;
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ValidationErrorApiResponse> handleMethodArgumentNotValidException(
             @Nonnull MethodArgumentNotValidException exception
@@ -39,6 +46,11 @@ public class GlobalExceptionHandler {
                 .toList();
 
         return buildValidationErrorResponse(fieldErrors);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ValidationErrorApiResponse> handleHttpMessageNotReadableException() {
+        return buildValidationErrorResponse(List.of());
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)
