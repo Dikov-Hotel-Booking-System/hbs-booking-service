@@ -34,6 +34,7 @@ import java.util.Map;
 
 import static jakarta.servlet.DispatcherType.ERROR;
 import static org.springframework.http.HttpMethod.GET;
+import static org.springframework.http.HttpMethod.PATCH;
 import static org.springframework.http.HttpMethod.POST;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 import static ru.mephi.hbs.booking.config.OpenApiConfig.SWAGGER_UI_ALL;
@@ -44,6 +45,7 @@ import static ru.mephi.hbs.booking.config.OpenApiConfig.V3_API_DOCS_YAML;
 import static ru.mephi.hbs.booking.controller.BookingController.GET_BOOKING;
 import static ru.mephi.hbs.booking.controller.BookingController.GET_BOOKINGS;
 import static ru.mephi.hbs.booking.controller.UserController.CREATE_USER;
+import static ru.mephi.hbs.booking.controller.UserController.UPDATE_USER;
 
 @Configuration
 @EnableMethodSecurity
@@ -61,12 +63,14 @@ public class SecurityConfig {
         authenticationConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
         authenticationConverter.setJwtPrincipalConverter(SecurityConfig::toUserPrincipal);
 
+        PathPatternRequestMatcher.Builder paths = PathPatternRequestMatcher.withDefaults();
+        PathPatternRequestMatcher createUser = paths.matcher(POST, CREATE_USER);
+        PathPatternRequestMatcher updateUser = paths.matcher(PATCH, UPDATE_USER);
+
         return http.sessionManagement(session -> session
                         .sessionCreationPolicy(STATELESS)
                 )
-                .csrf(csrf -> csrf.ignoringRequestMatchers(
-                        PathPatternRequestMatcher.withDefaults().matcher(POST, CREATE_USER)
-                ))
+                .csrf(csrf -> csrf.ignoringRequestMatchers(createUser, updateUser))
                 .authorizeHttpRequests(authorize -> authorize
                         .dispatcherTypeMatchers(ERROR)
                         .permitAll()
@@ -85,7 +89,7 @@ public class SecurityConfig {
                                 GET_BOOKING
                         )
                         .hasRole("USER")
-                        .requestMatchers(POST, CREATE_USER)
+                        .requestMatchers(createUser, updateUser)
                         .authenticated()
                         .anyRequest().denyAll()
                 )
