@@ -35,6 +35,42 @@ paths:
               example:
                 error_code: 1005
                 message: пользователь с таким логином уже существует
+    patch:
+      tags:
+      - user-controller
+      summary: обновление пользователя администратором
+      operationId: updateUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserApiRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UpdateUserApiResponse"
+        "404":
+          description: пользователь не найден
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1006
+                message: пользователь не найден
+        "409":
+          description: пользователь с таким логином уже существует
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1005
+                message: пользователь с таким логином уже существует
   /api/bookings:
     get:
       tags:
@@ -133,6 +169,46 @@ components:
           - ADMIN
       required:
       - id
+      - role
+      - username
+    UpdateUserApiRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        username:
+          type: string
+          maxLength: 100
+          minLength: 0
+        password:
+          type: string
+          maxLength: 2147483647
+          minLength: 6
+          pattern: "(?s).*\\P{javaWhitespace}.*"
+          writeOnly: true
+        role:
+          type: string
+          enum:
+          - USER
+          - ADMIN
+      required:
+      - id
+    UpdateUserApiResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        role:
+          type: string
+          enum:
+          - USER
+          - ADMIN
+      required:
       - role
       - username
     BookingItemApiResponse:
