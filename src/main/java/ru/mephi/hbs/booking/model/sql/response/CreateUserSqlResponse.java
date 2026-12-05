@@ -2,7 +2,6 @@ package ru.mephi.hbs.booking.model.sql.response;
 
 import jakarta.annotation.Nonnull;
 import lombok.Builder;
-import ru.mephi.hbs.booking.enums.UserRole;
 
 @Builder
 public record CreateUserSqlResponse(
@@ -14,6 +13,6 @@ public record CreateUserSqlResponse(
         String username,
 
         @Nonnull
-        UserRole role
+        String role
 
 ) {}

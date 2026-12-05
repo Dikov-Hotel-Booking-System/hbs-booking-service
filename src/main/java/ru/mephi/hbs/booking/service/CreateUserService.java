@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.mephi.hbs.booking.exception.BusinessLogicException;
 import ru.mephi.hbs.booking.mapper.ToApiMapper;
 import ru.mephi.hbs.booking.model.api.request.CreateUserApiRequest;
@@ -27,13 +28,16 @@ public class CreateUserService {
 
     PasswordEncoder passwordEncoder;
 
+    @Transactional
     public CreateUserApiResponse createUser(@Nonnull CreateUserApiRequest request) {
         String passwordHash = passwordEncoder.encode(request.password());
+
+        createUserRepository.lockUsername(request.username());
 
         CreateUserSqlResponse user = createUserRepository.createUser(CreateUserSqlRequest.builder()
                         .username(request.username())
                         .passwordHash(passwordHash)
-                        .role(request.role())
+                        .role(request.role().name())
                         .build()
                 )
                 .orElseThrow(() -> BusinessLogicException.of(USERNAME_ALREADY_EXISTS));

@@ -216,11 +216,11 @@ components:
           type: string
           maxLength: 100
           minLength: 0
+          pattern: "[^\\x00]*"
         password:
           type: string
           maxLength: 2147483647
           minLength: 6
-          pattern: "(?s).*\\P{javaWhitespace}.*"
           writeOnly: true
         role:
           type: string
@@ -243,6 +243,7 @@ components:
           - USER
           - ADMIN
       required:
+      - id
       - role
       - username
     BookingItemApiResponse:

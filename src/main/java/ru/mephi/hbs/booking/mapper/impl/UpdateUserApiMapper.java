@@ -2,6 +2,7 @@ package ru.mephi.hbs.booking.mapper.impl;
 
 import jakarta.annotation.Nonnull;
 import ru.mephi.hbs.booking.annotation.Mapper;
+import ru.mephi.hbs.booking.enums.UserRole;
 import ru.mephi.hbs.booking.mapper.ToApiMapper;
 import ru.mephi.hbs.booking.model.api.response.UpdateUserApiResponse;
 import ru.mephi.hbs.booking.model.sql.response.UpdateUserSqlResponse;
@@ -14,7 +15,7 @@ public class UpdateUserApiMapper implements ToApiMapper<UpdateUserSqlResponse, U
         return UpdateUserApiResponse.builder()
                 .id(source.id())
                 .username(source.username())
-                .role(source.role())
+                .role(UserRole.valueOf(source.role()))
                 .build();
     }
 

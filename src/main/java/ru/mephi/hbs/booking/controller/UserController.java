@@ -29,30 +29,28 @@ import static org.springframework.http.HttpStatus.CREATED;
 @FieldDefaults(level = PRIVATE, makeFinal = true)
 public class UserController {
 
-    public static final String CREATE_USER = "/api/user";
-    public static final String UPDATE_USER = "/api/user";
-    public static final String DELETE_USER = "/api/user";
+    public static final String BASE = "/api/user";
 
     CreateUserService createUserService;
     UpdateUserService updateUserService;
     DeleteUserService deleteUserService;
 
     @Admin
-    @PostMapping(CREATE_USER)
+    @PostMapping(BASE)
     @Operation(summary = "создание пользователя администратором")
     public ResponseEntity<CreateUserApiResponse> createUser(@RequestBody @Valid CreateUserApiRequest request) {
         return ResponseEntity.status(CREATED).body(createUserService.createUser(request));
     }
 
     @Admin
-    @PatchMapping(UPDATE_USER)
+    @PatchMapping(BASE)
     @Operation(summary = "обновление пользователя администратором")
     public ResponseEntity<UpdateUserApiResponse> updateUser(@RequestBody @Valid UpdateUserApiRequest request) {
         return ResponseEntity.ok(updateUserService.updateUser(request));
     }
 
     @Admin
-    @DeleteMapping(DELETE_USER)
+    @DeleteMapping(BASE)
     @Operation(summary = "удаление пользователя администратором")
     public ResponseEntity<Void> deleteUser(@RequestParam("id") @Positive long id) {
         deleteUserService.deleteUser(id);

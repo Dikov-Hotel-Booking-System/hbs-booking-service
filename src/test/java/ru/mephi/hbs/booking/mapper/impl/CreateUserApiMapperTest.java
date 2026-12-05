@@ -21,7 +21,7 @@ class CreateUserApiMapperTest {
         CreateUserSqlResponse source = CreateUserSqlResponse.builder()
                 .id(USER_ID)
                 .username(USERNAME)
-                .role(ADMIN)
+                .role(ADMIN.name())
                 .build();
 
         CreateUserApiResponse response = mapper.toApi(source);
