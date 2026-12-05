@@ -15,6 +15,7 @@ public enum QueryPath {
     CREATE_USER("queries/create_user/create_user.sql"),
     CHECK_UPDATE_USERNAME("queries/update_user/check_username.sql"),
     UPDATE_USER("queries/update_user/update_user.sql"),
+    LOCK_USER_FOR_DELETE("queries/delete_user/lock_user.sql"),
     DELETE_USER("queries/delete_user/delete_user.sql"),
     ;
 
