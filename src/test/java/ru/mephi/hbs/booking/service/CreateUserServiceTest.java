@@ -9,6 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import ru.mephi.hbs.booking.domainrule.impl.HashPasswordDomainRule;
 import ru.mephi.hbs.booking.exception.BusinessLogicException;
 import ru.mephi.hbs.booking.mapper.ToApiMapper;
 import ru.mephi.hbs.booking.model.api.request.CreateUserApiRequest;
@@ -55,7 +56,9 @@ class CreateUserServiceTest {
 
     @BeforeEach
     void setUp() {
-        createUserService = new CreateUserService(createUserRepository, createUserApiMapper, passwordEncoder);
+        createUserService = new CreateUserService(createUserRepository, createUserApiMapper,
+                new HashPasswordDomainRule(passwordEncoder)
+        );
     }
 
     @Test
