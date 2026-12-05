@@ -35,6 +35,40 @@ paths:
               example:
                 error_code: 1005
                 message: пользователь с таким логином уже существует
+    delete:
+      tags:
+      - user-controller
+      summary: удаление пользователя администратором
+      operationId: deleteUser
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: пользователь не найден
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1006
+                message: пользователь не найден
+        "409":
+          description: нельзя удалить пользователя с бронированиями
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorApiResponse"
+              example:
+                error_code: 1007
+                message: нельзя удалить пользователя с бронированиями
     patch:
       tags:
       - user-controller
@@ -182,11 +216,11 @@ components:
           type: string
           maxLength: 100
           minLength: 0
+          pattern: "[^\\x00]*"
         password:
           type: string
           maxLength: 2147483647
           minLength: 6
-          pattern: "(?s).*\\P{javaWhitespace}.*"
           writeOnly: true
         role:
           type: string
@@ -209,6 +243,7 @@ components:
           - USER
           - ADMIN
       required:
+      - id
       - role
       - username
     BookingItemApiResponse:

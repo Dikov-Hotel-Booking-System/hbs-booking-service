@@ -17,6 +17,7 @@ public enum BusinessErrorType {
     BOOKING_NOT_FOUND(1002, NOT_FOUND, "бронирование не найдено"),
     USERNAME_ALREADY_EXISTS(1005, CONFLICT, "пользователь с таким логином уже существует"),
     USER_NOT_FOUND(1006, NOT_FOUND, "пользователь не найден"),
+    USER_HAS_BOOKINGS(1007, CONFLICT, "нельзя удалить пользователя с бронированиями"),
     ;
 
     int code;

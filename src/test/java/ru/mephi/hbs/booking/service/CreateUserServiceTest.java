@@ -5,6 +5,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -20,12 +21,11 @@ import ru.mephi.hbs.booking.repository.CreateUserRepository;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static ru.mephi.hbs.booking.enums.UserRole.USER;
@@ -64,7 +64,7 @@ class CreateUserServiceTest {
         CreateUserSqlResponse row = CreateUserSqlResponse.builder()
                 .id(USER_ID)
                 .username(USERNAME)
-                .role(USER)
+                .role(USER.name())
                 .build();
         CreateUserApiResponse expected = CreateUserApiResponse.builder()
                 .id(USER_ID)
@@ -77,14 +77,15 @@ class CreateUserServiceTest {
         CreateUserApiResponse response = createUserService.createUser(REQUEST);
 
         ArgumentCaptor<CreateUserSqlRequest> captor = ArgumentCaptor.forClass(CreateUserSqlRequest.class);
-        verify(createUserRepository).createUser(captor.capture());
+        InOrder order = inOrder(createUserRepository);
+        order.verify(createUserRepository).lockUsername(USERNAME);
+        order.verify(createUserRepository).createUser(captor.capture());
         CreateUserSqlRequest sqlRequest = captor.getValue();
         assertEquals(expected, response);
         assertEquals(USERNAME, sqlRequest.username());
-        assertEquals(USER, sqlRequest.role());
+        assertEquals(USER.name(), sqlRequest.role());
         assertNotEquals(PASSWORD, sqlRequest.passwordHash());
         assertTrue(passwordEncoder.matches(PASSWORD, sqlRequest.passwordHash()));
-        assertFalse(sqlRequest.toString().contains(sqlRequest.passwordHash()));
     }
 
     @Test

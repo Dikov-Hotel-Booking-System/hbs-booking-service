@@ -21,7 +21,7 @@ class UpdateUserApiMapperTest {
         UpdateUserSqlResponse source = UpdateUserSqlResponse.builder()
                 .id(USER_ID)
                 .username(USERNAME)
-                .role(ADMIN)
+                .role(ADMIN.name())
                 .build();
         UpdateUserApiResponse expected = UpdateUserApiResponse.builder()
                 .id(USER_ID)

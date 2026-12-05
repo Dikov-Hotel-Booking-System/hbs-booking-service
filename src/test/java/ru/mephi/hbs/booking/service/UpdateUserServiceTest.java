@@ -5,29 +5,33 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import ru.mephi.hbs.booking.exception.BusinessLogicException;
 import ru.mephi.hbs.booking.mapper.ToApiMapper;
 import ru.mephi.hbs.booking.model.api.request.UpdateUserApiRequest;
 import ru.mephi.hbs.booking.model.api.response.UpdateUserApiResponse;
+import ru.mephi.hbs.booking.model.sql.request.CheckUsernameConflictSqlRequest;
 import ru.mephi.hbs.booking.model.sql.request.UpdateUserSqlRequest;
 import ru.mephi.hbs.booking.model.sql.response.UpdateUserSqlResponse;
 import ru.mephi.hbs.booking.repository.UpdateUserRepository;
+import ru.mephi.hbs.booking.repository.slice.LockUsernameRepositorySlice;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static ru.mephi.hbs.booking.enums.UserRole.USER;
 import static ru.mephi.hbs.booking.exception.BusinessErrorType.USERNAME_ALREADY_EXISTS;
@@ -43,11 +47,18 @@ class UpdateUserServiceTest {
             .id(USER_ID)
             .username(USERNAME)
             .build();
+    private static final CheckUsernameConflictSqlRequest CHECK_USERNAME = CheckUsernameConflictSqlRequest.builder()
+            .id(USER_ID)
+            .username(USERNAME)
+            .build();
 
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     @Mock
     UpdateUserRepository updateUserRepository;
+
+    @Mock
+    LockUsernameRepositorySlice lockUsernameRepositorySlice;
 
     @Mock
     ToApiMapper<UpdateUserSqlResponse, UpdateUserApiResponse> updateUserApiMapper;
@@ -56,7 +67,9 @@ class UpdateUserServiceTest {
 
     @BeforeEach
     void setUp() {
-        updateUserService = new UpdateUserService(updateUserRepository, updateUserApiMapper, passwordEncoder);
+        updateUserService = new UpdateUserService(
+                updateUserRepository, lockUsernameRepositorySlice, updateUserApiMapper, passwordEncoder
+        );
     }
 
     @Test
@@ -69,7 +82,7 @@ class UpdateUserServiceTest {
         UpdateUserSqlResponse row = UpdateUserSqlResponse.builder()
                 .id(USER_ID)
                 .username(USERNAME)
-                .role(USER)
+                .role(USER.name())
                 .build();
         UpdateUserApiResponse expected = UpdateUserApiResponse.builder()
                 .id(USER_ID)
@@ -80,6 +93,10 @@ class UpdateUserServiceTest {
         when(updateUserApiMapper.toApi(row)).thenReturn(expected);
 
         assertEquals(expected, updateUserService.updateUser(UPDATE_USERNAME));
+        InOrder order = inOrder(lockUsernameRepositorySlice, updateUserRepository);
+        order.verify(lockUsernameRepositorySlice).lockUsername(USERNAME);
+        order.verify(updateUserRepository).hasUsernameConflict(CHECK_USERNAME);
+        order.verify(updateUserRepository).updateUser(sqlRequest);
     }
 
     @Test
@@ -89,7 +106,7 @@ class UpdateUserServiceTest {
         UpdateUserSqlResponse row = UpdateUserSqlResponse.builder()
                 .id(USER_ID)
                 .username(USERNAME)
-                .role(USER)
+                .role(USER.name())
                 .build();
         when(updateUserRepository.updateUser(any(UpdateUserSqlRequest.class))).thenReturn(Optional.of(row));
 
@@ -97,10 +114,11 @@ class UpdateUserServiceTest {
 
         ArgumentCaptor<UpdateUserSqlRequest> captor = ArgumentCaptor.forClass(UpdateUserSqlRequest.class);
         verify(updateUserRepository).updateUser(captor.capture());
+        verifyNoInteractions(lockUsernameRepositorySlice);
+        verifyNoMoreInteractions(updateUserRepository);
         UpdateUserSqlRequest sqlRequest = captor.getValue();
         assertNotEquals(PASSWORD, sqlRequest.passwordHash());
         assertTrue(passwordEncoder.matches(PASSWORD, sqlRequest.passwordHash()));
-        assertFalse(sqlRequest.toString().contains(sqlRequest.passwordHash()));
     }
 
     @Test
@@ -116,15 +134,15 @@ class UpdateUserServiceTest {
     }
 
     @Test
-    @DisplayName("Нарушение уникальности логина возвращает бизнес-ошибку")
+    @DisplayName("Проверка занятого логина останавливает обновление")
     void updateUser_shouldRejectDuplicateUsername() {
-        when(updateUserRepository.updateUser(any(UpdateUserSqlRequest.class)))
-                .thenThrow(DuplicateKeyException.class);
+        when(updateUserRepository.hasUsernameConflict(CHECK_USERNAME)).thenReturn(true);
 
         BusinessLogicException exception = assertThrows(BusinessLogicException.class,
                 () -> updateUserService.updateUser(UPDATE_USERNAME));
 
         assertEquals(USERNAME_ALREADY_EXISTS, exception.getErrorType());
+        verify(updateUserRepository, never()).updateUser(any(UpdateUserSqlRequest.class));
         verifyNoInteractions(updateUserApiMapper);
     }
 

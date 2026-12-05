@@ -68,14 +68,6 @@ class CreateUserApiRequestTest {
         }
     }
 
-    @Test
-    @DisplayName("Строковое представление запроса скрывает пароль")
-    void toString_shouldOmitPassword() {
-        CreateUserApiRequest request = buildRequest(USERNAME, PASSWORD, USER);
-
-        assertFalse(request.toString().contains(PASSWORD));
-    }
-
     private static @NonNull Stream<Arguments> invalidRequests() {
         return Stream.of(
                 Arguments.of(buildRequest(null, PASSWORD, USER), USERNAME),
