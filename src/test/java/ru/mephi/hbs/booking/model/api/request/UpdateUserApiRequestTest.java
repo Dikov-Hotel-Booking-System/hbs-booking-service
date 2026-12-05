@@ -31,14 +31,14 @@ class UpdateUserApiRequestTest {
 
     @ParameterizedTest
     @MethodSource("validRequests")
-    @DisplayName("Запрос допускает изменение каждого поля отдельно")
+    @DisplayName("Поля обновления проверяются отдельно и могут отсутствовать")
     void validation_shouldAcceptPartialUpdate(UpdateUserApiRequest request) {
         assertTrue(VALIDATOR.validate(request).isEmpty());
     }
 
     @ParameterizedTest
     @MethodSource("invalidRequests")
-    @DisplayName("Запрос требует идентификатор и не менее одного допустимого изменения")
+    @DisplayName("Запрос проверяет идентификатор и значения переданных полей")
     void validation_shouldRejectInvalidRequest(UpdateUserApiRequest request, String field) {
         Set<String> invalidFields = VALIDATOR.validate(request).stream()
                 .map(violation -> violation.getPropertyPath().toString())
@@ -49,6 +49,7 @@ class UpdateUserApiRequestTest {
 
     private static Stream<UpdateUserApiRequest> validRequests() {
         return Stream.of(
+                request().build(),
                 request().username(USERNAME).build(),
                 request().password("я".repeat(36)).build(),
                 request().role(ADMIN).build()
@@ -59,7 +60,6 @@ class UpdateUserApiRequestTest {
         return Stream.of(
                 Arguments.of(request().id(null).role(ADMIN).build(), "id"),
                 Arguments.of(request().id(0L).role(ADMIN).build(), "id"),
-                Arguments.of(request().build(), "changeProvided"),
                 Arguments.of(request().username(" \u2003 ").build(), "username"),
                 Arguments.of(request().username(USERNAME + '\0').build(), "username"),
                 Arguments.of(request().username("a".repeat(101)).build(), "username"),
