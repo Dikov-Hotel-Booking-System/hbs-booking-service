@@ -41,6 +41,7 @@
    | `<db_url>` | JDBC-адрес базы PostgreSQL, например `jdbc:postgresql://localhost:5432/hbs_booking` |
    | `<db_username>` | Имя пользователя PostgreSQL с доступом к базе |
    | `<db_password>` | Пароль этого пользователя PostgreSQL |
+   | `<interservice_password>` | Тот же случайный пароль, который задан в локальном конфиге Hotel Service |
 
    ```yaml
    spring:
@@ -48,6 +49,9 @@
        url: "<db_url>"
        username: "<db_username>"
        password: "<db_password>"
+   hbs:
+     interservice:
+       password: "<interservice_password>"
    ```
 
 3. Сохранить открытый ключ издателя токенов в `config/jwt-public.pem`. Для тестовых токенов подготовить ключи по [инструкции запуска автотестов](https://github.com/Dikov-Hotel-Booking-System/hbs-auto-tests#-локальный-запуск) и использовать открытый ключ из `hbs-auto-tests/config/hotel/jwt-public.pem`.
