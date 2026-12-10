@@ -17,6 +17,7 @@ import ru.mephi.hbs.booking.model.api.response.CreateUserApiResponse;
 import ru.mephi.hbs.booking.model.sql.request.CreateUserSqlRequest;
 import ru.mephi.hbs.booking.model.sql.response.CreateUserSqlResponse;
 import ru.mephi.hbs.booking.repository.CreateUserRepository;
+import ru.mephi.hbs.booking.repository.LockUsernameRepository;
 
 import java.util.Optional;
 
@@ -49,13 +50,21 @@ class CreateUserServiceTest {
     CreateUserRepository createUserRepository;
 
     @Mock
+    LockUsernameRepository lockUsernameRepository;
+
+    @Mock
     ToApiMapper<CreateUserSqlResponse, CreateUserApiResponse> createUserApiMapper;
 
     private CreateUserService createUserService;
 
     @BeforeEach
     void setUp() {
-        createUserService = new CreateUserService(createUserRepository, createUserApiMapper, passwordEncoder);
+        createUserService = new CreateUserService(
+                createUserRepository,
+                lockUsernameRepository,
+                createUserApiMapper,
+                passwordEncoder
+        );
     }
 
     @Test
@@ -77,8 +86,8 @@ class CreateUserServiceTest {
         CreateUserApiResponse response = createUserService.createUser(REQUEST);
 
         ArgumentCaptor<CreateUserSqlRequest> captor = ArgumentCaptor.forClass(CreateUserSqlRequest.class);
-        InOrder order = inOrder(createUserRepository);
-        order.verify(createUserRepository).lockUsername(USERNAME);
+        InOrder order = inOrder(lockUsernameRepository, createUserRepository);
+        order.verify(lockUsernameRepository).lockUsername(USERNAME);
         order.verify(createUserRepository).createUser(captor.capture());
         CreateUserSqlRequest sqlRequest = captor.getValue();
         assertEquals(expected, response);

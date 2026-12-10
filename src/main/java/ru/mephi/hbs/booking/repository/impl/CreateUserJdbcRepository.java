@@ -8,29 +8,18 @@ import org.springframework.stereotype.Repository;
 import ru.mephi.hbs.booking.model.sql.request.CreateUserSqlRequest;
 import ru.mephi.hbs.booking.model.sql.response.CreateUserSqlResponse;
 import ru.mephi.hbs.booking.repository.CreateUserRepository;
-import ru.mephi.hbs.booking.repository.slice.LockUsernameRepositorySlice;
 
 import java.util.Optional;
 
 import static lombok.AccessLevel.PRIVATE;
 import static ru.mephi.hbs.booking.enums.QueryPath.CREATE_USER;
-import static ru.mephi.hbs.booking.enums.QueryPath.LOCK_USERNAME;
 
 @Repository
 @RequiredArgsConstructor
 @FieldDefaults(level = PRIVATE, makeFinal = true)
-public class CreateUserJdbcRepository implements CreateUserRepository,
-        LockUsernameRepositorySlice {
+public class CreateUserJdbcRepository implements CreateUserRepository {
 
     JdbcClient jdbcClient;
-
-    @Override
-    public void lockUsername(@Nonnull String username) {
-        jdbcClient.sql(LOCK_USERNAME.sql())
-                .param("username", username)
-                .query(Integer.class)
-                .single();
-    }
 
     @Override
     public Optional<CreateUserSqlResponse> createUser(@Nonnull CreateUserSqlRequest request) {

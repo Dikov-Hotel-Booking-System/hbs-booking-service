@@ -16,8 +16,8 @@ import ru.mephi.hbs.booking.model.api.response.UpdateUserApiResponse;
 import ru.mephi.hbs.booking.model.sql.request.CheckUsernameConflictSqlRequest;
 import ru.mephi.hbs.booking.model.sql.request.UpdateUserSqlRequest;
 import ru.mephi.hbs.booking.model.sql.response.UpdateUserSqlResponse;
+import ru.mephi.hbs.booking.repository.LockUsernameRepository;
 import ru.mephi.hbs.booking.repository.UpdateUserRepository;
-import ru.mephi.hbs.booking.repository.slice.LockUsernameRepositorySlice;
 
 import static lombok.AccessLevel.PRIVATE;
 import static ru.mephi.hbs.booking.exception.BusinessErrorType.USERNAME_ALREADY_EXISTS;
@@ -30,7 +30,7 @@ import static ru.mephi.hbs.booking.exception.BusinessErrorType.USER_UPDATE_FIELD
 public class UpdateUserService {
 
     UpdateUserRepository updateUserRepository;
-    LockUsernameRepositorySlice lockUsernameRepositorySlice;
+    LockUsernameRepository lockUsernameRepository;
 
     ToApiMapper<UpdateUserSqlResponse, UpdateUserApiResponse> updateUserApiMapper;
 
@@ -89,7 +89,7 @@ public class UpdateUserService {
                 .username(username)
                 .build();
 
-        lockUsernameRepositorySlice.lockUsername(username);
+        lockUsernameRepository.lockUsername(username);
         if (updateUserRepository.hasUsernameConflict(sqlRequest)) {
             throw BusinessLogicException.of(USERNAME_ALREADY_EXISTS);
         }

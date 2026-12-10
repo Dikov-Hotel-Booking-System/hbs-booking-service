@@ -17,8 +17,8 @@ import ru.mephi.hbs.booking.model.api.response.UpdateUserApiResponse;
 import ru.mephi.hbs.booking.model.sql.request.CheckUsernameConflictSqlRequest;
 import ru.mephi.hbs.booking.model.sql.request.UpdateUserSqlRequest;
 import ru.mephi.hbs.booking.model.sql.response.UpdateUserSqlResponse;
+import ru.mephi.hbs.booking.repository.LockUsernameRepository;
 import ru.mephi.hbs.booking.repository.UpdateUserRepository;
-import ru.mephi.hbs.booking.repository.slice.LockUsernameRepositorySlice;
 
 import java.util.Optional;
 
@@ -59,7 +59,7 @@ class UpdateUserServiceTest {
     UpdateUserRepository updateUserRepository;
 
     @Mock
-    LockUsernameRepositorySlice lockUsernameRepositorySlice;
+    LockUsernameRepository lockUsernameRepository;
 
     @Mock
     ToApiMapper<UpdateUserSqlResponse, UpdateUserApiResponse> updateUserApiMapper;
@@ -69,7 +69,10 @@ class UpdateUserServiceTest {
     @BeforeEach
     void setUp() {
         updateUserService = new UpdateUserService(
-                updateUserRepository, lockUsernameRepositorySlice, updateUserApiMapper, passwordEncoder
+                updateUserRepository,
+                lockUsernameRepository,
+                updateUserApiMapper,
+                passwordEncoder
         );
     }
 
@@ -94,8 +97,8 @@ class UpdateUserServiceTest {
         when(updateUserApiMapper.toApi(row)).thenReturn(expected);
 
         assertEquals(expected, updateUserService.updateUser(UPDATE_USERNAME));
-        InOrder order = inOrder(lockUsernameRepositorySlice, updateUserRepository);
-        order.verify(lockUsernameRepositorySlice).lockUsername(USERNAME);
+        InOrder order = inOrder(lockUsernameRepository, updateUserRepository);
+        order.verify(lockUsernameRepository).lockUsername(USERNAME);
         order.verify(updateUserRepository).hasUsernameConflict(CHECK_USERNAME);
         order.verify(updateUserRepository).updateUser(sqlRequest);
     }
@@ -115,7 +118,7 @@ class UpdateUserServiceTest {
 
         ArgumentCaptor<UpdateUserSqlRequest> captor = ArgumentCaptor.forClass(UpdateUserSqlRequest.class);
         verify(updateUserRepository).updateUser(captor.capture());
-        verifyNoInteractions(lockUsernameRepositorySlice);
+        verifyNoInteractions(lockUsernameRepository);
         verifyNoMoreInteractions(updateUserRepository);
         UpdateUserSqlRequest sqlRequest = captor.getValue();
         assertNotEquals(PASSWORD, sqlRequest.passwordHash());
@@ -131,7 +134,7 @@ class UpdateUserServiceTest {
                 () -> updateUserService.updateUser(request));
 
         assertEquals(USER_UPDATE_FIELDS_REQUIRED, exception.getErrorType());
-        verifyNoInteractions(updateUserRepository, lockUsernameRepositorySlice, updateUserApiMapper);
+        verifyNoInteractions(updateUserRepository, lockUsernameRepository, updateUserApiMapper);
     }
 
     @Test
