@@ -13,6 +13,7 @@ import ru.mephi.hbs.booking.model.api.response.CreateUserApiResponse;
 import ru.mephi.hbs.booking.model.sql.request.CreateUserSqlRequest;
 import ru.mephi.hbs.booking.model.sql.response.CreateUserSqlResponse;
 import ru.mephi.hbs.booking.repository.CreateUserRepository;
+import ru.mephi.hbs.booking.repository.LockUsernameRepository;
 
 import static lombok.AccessLevel.PRIVATE;
 import static ru.mephi.hbs.booking.exception.BusinessErrorType.USERNAME_ALREADY_EXISTS;
@@ -23,6 +24,7 @@ import static ru.mephi.hbs.booking.exception.BusinessErrorType.USERNAME_ALREADY_
 public class CreateUserService {
 
     CreateUserRepository createUserRepository;
+    LockUsernameRepository lockUsernameRepository;
 
     ToApiMapper<CreateUserSqlResponse, CreateUserApiResponse> createUserApiMapper;
 
@@ -32,7 +34,7 @@ public class CreateUserService {
     public CreateUserApiResponse createUser(@Nonnull CreateUserApiRequest request) {
         String passwordHash = passwordEncoder.encode(request.password());
 
-        createUserRepository.lockUsername(request.username());
+        lockUsernameRepository.lockUsername(request.username());
 
         CreateUserSqlResponse user = createUserRepository.createUser(CreateUserSqlRequest.builder()
                         .username(request.username())

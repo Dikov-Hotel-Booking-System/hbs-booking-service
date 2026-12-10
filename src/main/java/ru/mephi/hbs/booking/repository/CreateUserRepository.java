@@ -8,8 +8,6 @@ import java.util.Optional;
 
 public interface CreateUserRepository {
 
-    void lockUsername(@Nonnull String username);
-
     Optional<CreateUserSqlResponse> createUser(@Nonnull CreateUserSqlRequest request);
 
 }
